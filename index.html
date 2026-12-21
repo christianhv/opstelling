@@ -502,7 +502,9 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
 .start-card.resume .ic{background:var(--acc)}
 .start-card.resume .ic svg{stroke:#1a0d02}
 .start-card.resume b{margin:0 0 2px}
-.demo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--acc-bg);border:2px solid var(--acc);border-radius:14px;padding:10px 14px;margin-bottom:18px;font-size:15px}
+.demo-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--acc-bg);border-radius:8px;padding:4px 6px 4px 12px;margin-bottom:12px;font-size:13px;color:var(--mut)}
+.demo-bar b{color:var(--ink)}
+.demo-bar button{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:2px;font-size:13px;padding:6px 8px;min-height:32px;cursor:pointer;white-space:nowrap}
 .demo-bar[hidden]{display:none}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .toast.show{opacity:1}
@@ -554,8 +556,8 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
 
 <main>
   <div class="demo-bar" id="demoBar" hidden>
-    <span><b>Voorbeeld</b> met een fictieve ploeg — er wordt niets bewaard. Je eigen gegevens blijven onaangeroerd.</span>
-    <button id="demoExit">Voorbeeld sluiten</button>
+    <span><b>Voorbeeld</b> · er wordt niets bewaard</span>
+    <button id="demoExit">Sluiten</button>
   </div>
 
   <!-- ===================== START ===================== -->
