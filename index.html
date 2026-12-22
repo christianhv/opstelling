@@ -407,6 +407,10 @@ tr.mrow:hover td.mdet{color:var(--ink);font-weight:700}
 #seasonTablePanel[hidden],#seasonMatchesPanel[hidden],#seasonKpis[hidden]{display:none}
 .ui-bg{z-index:120}
 .ui-dlg{max-width:460px}
+/* seizoenstabel: kolomtitels blijven staan bij naar beneden scrollen */
+.season-scroll{overflow:auto;max-height:75vh;-webkit-overflow-scrolling:touch}
+.season-table thead th{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:none;box-shadow:inset 0 -2px 0 var(--line)}
+.season-table thead th:nth-child(2){left:0;z-index:3;box-shadow:inset 0 -2px 0 var(--line),6px 0 6px -6px rgba(0,0,0,.22)}
 /* spelerslijst: compact, posities via kiezer op de telefoon */
 .add-row{display:flex;gap:8px;margin:10px 0 4px}
 .add-row input{flex:1 1 auto;min-width:0;width:100%}
@@ -716,7 +720,7 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
     <div class="panel" id="seasonTablePanel">
       <h2>Speeltijd en afwezigheden per speler</h2>
       <div class="note">Op basis van de <b>afgesloten</b> wedstrijden. Klik op een kolomtitel om te sorteren. <details class="more"><summary>Meer uitleg</summary><div><br><b>Beschikbaar</b> = wedstrijden waarin hij kon spelen (gespeeld, bank of niet geselecteerd door de trainer). <span id="absWordsNote">Blessure, ziekte, eigen keuze en schorsing</span> tellen niet als beschikbaar.<br><b>% speeltijd</b> = gespeelde minuten van de minuten waarin hij beschikbaar was. <b>% totaal</b> = van alle minuten van de ploeg.</div></details></div>
-      <div style="overflow-x:auto;">
+      <div class="season-scroll">
         <table class="summary season-table"><thead id="seasonHead"></thead><tbody id="seasonBody"></tbody></table>
       </div>
     </div>
