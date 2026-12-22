@@ -407,6 +407,10 @@ tr.mrow:hover td.mdet{color:var(--ink);font-weight:700}
 #seasonTablePanel[hidden],#seasonMatchesPanel[hidden],#seasonKpis[hidden]{display:none}
 .ui-bg{z-index:120}
 .ui-dlg{max-width:460px}
+/* zacht infaden: alleen Start en Seizoen, alleen de eerste keer */
+.fx{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease}
+.fx.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fx{opacity:1;transform:none;transition:none}}
 /* seizoenstabel: kolomtitels blijven staan bij naar beneden scrollen */
 .season-scroll{overflow:auto;max-height:75vh;-webkit-overflow-scrolling:touch}
 .season-table thead th{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:none;box-shadow:inset 0 -2px 0 var(--line)}
@@ -2544,6 +2548,18 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         '<li>Tik op <b>Voeg toe</b>.</li></ol>' +
         '<p class="ib-note">Daarna open je Opstelling met het icoon, ook zonder internet. Zie je het deel-icoon niet? Open deze pagina eerst in Safari.</p><div class="ib-row">' + later + '</div>');
     }
+  })();
+
+
+  /* ===================== ZACHT INFADEN (Start en Seizoen) ===================== */
+  (function(){
+    if(!('IntersectionObserver' in window)) return;
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = [...document.querySelectorAll('#view-start .start-card, #seasonKpis, #leastPanel, #seasonTablePanel, #seasonMatchesPanel, #view-seizoen .panel.privacy')];
+    const io = new IntersectionObserver(entries=>{
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, {threshold: 0.08});
+    els.forEach((el,i)=>{ el.classList.add('fx'); if(el.classList.contains('start-card')) el.style.transitionDelay = (i*60)+'ms'; io.observe(el); });
   })();
 
   $('sugSel').addEventListener('click', suggestSelection);
