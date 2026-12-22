@@ -1,6 +1,6 @@
 /* Opstelling · © 2026 Christian Hernandez. Alle rechten voorbehouden.
    Eerst het netwerk (altijd de nieuwste versie), zonder internet de bewaarde kopie. */
-const CACHE = 'opstelling-v2';
+const CACHE = 'opstelling-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './handleiding.pdf'];
 
 self.addEventListener('install', e => {
