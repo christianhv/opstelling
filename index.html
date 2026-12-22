@@ -408,7 +408,7 @@ tr.mrow:hover td.mdet{color:var(--ink);font-weight:700}
 .ui-bg{z-index:120}
 .ui-dlg{max-width:460px}
 /* zacht infaden: alleen Start en Seizoen, alleen de eerste keer */
-.fx{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease}
+.fx{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
 .fx.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.fx{opacity:1;transform:none;transition:none}}
 /* seizoenstabel: kolomtitels blijven staan bij naar beneden scrollen */
@@ -2559,7 +2559,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     const io = new IntersectionObserver(entries=>{
       entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
     }, {threshold: 0.08});
-    els.forEach((el,i)=>{ el.classList.add('fx'); if(el.classList.contains('start-card')) el.style.transitionDelay = (i*60)+'ms'; io.observe(el); });
+    els.forEach((el,i)=>{ el.classList.add('fx'); if(el.classList.contains('start-card')) el.style.transitionDelay = (i*120)+'ms'; io.observe(el); });
   })();
 
   $('sugSel').addEventListener('click', suggestSelection);
