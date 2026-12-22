@@ -407,6 +407,34 @@ tr.mrow:hover td.mdet{color:var(--ink);font-weight:700}
 #seasonTablePanel[hidden],#seasonMatchesPanel[hidden],#seasonKpis[hidden]{display:none}
 .ui-bg{z-index:120}
 .ui-dlg{max-width:460px}
+/* spelerslijst: compact, posities via kiezer op de telefoon */
+.add-row{display:flex;gap:8px;margin:10px 0 4px}
+.add-row input{flex:1 1 auto;min-width:0;width:100%}
+.add-row .add-player{margin:0;flex:none;width:auto;border-style:solid;background:var(--pitch);border-color:var(--pitch);color:#fff}
+.add-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 10px;font-size:13px}
+.add-links .linkbtn{font-size:13px;min-height:36px}
+.add-links details.codes summary{font-size:13px}
+.add-links details.codes .role-legend{margin:6px 0 0}
+table.roster .plw{display:flex;gap:6px;align-items:center}
+table.roster .plw input.num-input{width:46px;min-width:46px;flex:none}
+table.roster .plw input.name-input{min-width:170px;flex:1}
+.pos-sum{display:none;flex-wrap:wrap;gap:4px;background:none;border:1px dashed var(--line);border-radius:10px;padding:4px 6px;min-height:40px;align-items:center;text-align:left}
+.pos-sum .ps{font-size:12px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--pitch);color:#fff}
+.pos-sum .ps.main{background:var(--acc);color:#1a0d02}
+.pos-sum .ps-none{font-size:13px;color:var(--mut);font-weight:600}
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pick-grid .role-chip.pk{display:flex;flex-direction:column;align-items:flex-start;border-radius:10px;padding:6px 10px;min-height:48px;cursor:pointer;text-align:left}
+.pick-grid .role-chip.pk small{font-size:11.5px;font-weight:500;opacity:.85}
+@media(max-width:760px){
+  table.roster thead{display:none}
+  table.roster td{padding:8px 4px}
+  table.roster .plw input.name-input{min-width:0;width:100%}
+  table.roster .plw input.num-input{width:40px;min-width:40px;padding-left:2px;padding-right:2px}
+  table.roster td.pl-cell{width:58%}
+  .role-chips{display:none}
+  .pos-sum{display:flex}
+}
+
 /* telefoon: veld blijft zichtbaar tijdens het kiezen; naamkolom blijft staan bij horizontaal scrollen */
 .min-table td,.min-table th{white-space:nowrap}
 .min-table th:first-child,.min-table td:first-child,
@@ -657,18 +685,14 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
       <h2 id="rosterTitle">Spelers</h2>
       <div class="note">Klik per speler zijn posities aan: de eerste klik is zijn <b>hoofdpositie</b> (oranje ★), de volgende zijn posities die hij ook kan spelen (groen).
         <details class="more"><summary>Meer uitleg</summary><div>Klik nogmaals om een positie te verwijderen; verwijder je de hoofdpositie, dan wordt de volgende aangeklikte positie hoofdpositie. De posities worden vanzelf vertaald naar elke formatie. Zonder posities kan je ook al een opstelling maken: de speler staat dan bij “Andere spelers”.</div></details></div>
-      <div class="role-legend"><span><b>GK</b> keeper</span> · <span><b>RA</b> rechtsachter</span> · <span><b>CV</b> centrale verdediger</span> · <span><b>LA</b> linksachter</span> · <span><b>VM</b> verdedigende middenvelder</span> · <span><b>CM</b> centrale middenvelder</span> · <span><b>AM</b> aanvallende middenvelder</span> · <span><b>RB</b> rechtsbuiten</span> · <span><b>LB</b> linksbuiten</span> · <span><b>SP</b> spits</span></div>
+      <div class="add-row"><input type="text" id="newPlayerName" placeholder="Naam nieuwe speler" aria-label="Naam nieuwe speler" autocomplete="off"><button type="button" class="add-player" id="addPlayer">Toevoegen</button></div>
+      <div class="add-links"><button type="button" class="linkbtn" id="importNamesBtn" title="Namen inlezen uit een Excel- of CSV-bestand, of plakken uit Excel">Namen importeren (Excel/CSV)</button><details class="more codes"><summary>Wat betekenen de codes?</summary><div class="role-legend" id="roleLegend"></div></details></div>
       <div style="overflow-x:auto;">
         <table class="roster">
-          <thead><tr><th>#</th><th>Naam</th><th>Hoofdpositie</th><th>Posities</th><th></th></tr></thead>
+          <thead><tr><th>Speler</th><th>Posities</th><th></th></tr></thead>
           <tbody id="rosterRows"></tbody>
         </table>
       </div>
-      <div class="roster-actions">
-        <button class="add-player" id="addPlayer">+ Speler toevoegen</button>
-        <button id="importNamesBtn" title="Namen inlezen uit een Excel- of CSV-bestand, of plakken uit Excel">⬆ Namen importeren (Excel/CSV)</button>
-      </div>
-      <div class="role-legend" id="roleLegend"></div>
     </div>
 
     <div class="panel">
@@ -1627,6 +1651,26 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
   }
 
   /* ===================== PLOEG-TAB ===================== */
+  function togglePos(player, r){
+    player.alt = player.alt||[];
+    if(player.main===r) player.main = player.alt.length ? player.alt.shift() : '';
+    else if(player.alt.includes(r)) player.alt = player.alt.filter(x=>x!==r);
+    else if(!player.main) player.main = r;
+    else player.alt.push(r);
+  }
+  function posSummary(player){
+    const alt = player.alt||[];
+    if(!player.main && !alt.length) return '<span class="ps-none">+ posities</span>';
+    return (player.main ? `<span class="ps main">★ ${esc(player.main)}</span>` : '') + alt.map(r=>`<span class="ps">${esc(r)}</span>`).join('');
+  }
+  async function pickPositions(player){
+    const draw = ()=> ROLE_IDS.map(r=>{ const isMain = player.main===r, isAlt=(player.alt||[]).includes(r);
+      return `<button type="button" class="role-chip pk ${isMain?'main':isAlt?'on':''}" data-r="${r}"><b>${isMain?'★ ':''}${r}</b><small>${esc(ROLE_NAME[r])}</small></button>`; }).join('');
+    const p = uiDialog({title: (player.name || 'Speler') + ' · posities', html:`<p class="note" style="margin:0 0 8px">Eerste tik = hoofdpositie (★), daarna wat hij ook kan spelen. Nog eens tikken = weg.</p><div class="pick-grid" id="pickGrid">${draw()}</div>`, ok:'Klaar', cancel:''});
+    const grid = $('pickGrid');
+    grid.addEventListener('click', e=>{ const b = e.target.closest('[data-r]'); if(!b) return; togglePos(player, b.dataset.r); save(); grid.innerHTML = draw(); });
+    await p; renderRoster();
+  }
   function renderRoster(){
     $('rosterTitle').textContent = `Spelers (${S.roster.length})`;
     const body = $('rosterRows');
@@ -1634,26 +1678,20 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     S.roster.forEach(player=>{
       const tr = document.createElement('tr');
 
-      const tdN = document.createElement('td');
+      const tdP = document.createElement('td'); tdP.className = 'pl-cell';
       const inN = document.createElement('input');
       inN.type='text'; inN.className='num-input'; inN.value=player.num; inN.inputMode='numeric'; inN.setAttribute('aria-label','Rugnummer');
       inN.addEventListener('input', ()=>{ player.num = inN.value; save(); });
-      tdN.appendChild(inN); tr.appendChild(tdN);
-
-      const tdName = document.createElement('td');
       const inName = document.createElement('input');
-      inName.type='text'; inName.value=player.name; inName.placeholder='Naam'; inName.setAttribute('aria-label','Naam');
+      inName.type='text'; inName.className='name-input'; inName.value=player.name; inName.placeholder='Naam'; inName.setAttribute('aria-label','Naam');
       inName.addEventListener('input', ()=>{ player.name = inName.value; save(); renderHeader(); });
-      tdName.appendChild(inName); tr.appendChild(tdName);
+      const plw = document.createElement('div'); plw.className = 'plw'; plw.append(inN, inName); tdP.appendChild(plw); tr.appendChild(tdP);
 
-      const tdMain = document.createElement('td');
-      tdMain.className = 'main-cell';
-      tdMain.innerHTML = player.main
-        ? `<span class="main-badge" title="${esc(ROLE_NAME[player.main])}">★ ${player.main}</span>`
-        : `<span class="main-none">—</span>`;
-      tr.appendChild(tdMain);
-
-      const tdAlt = document.createElement('td');
+      const tdAlt = document.createElement('td'); tdAlt.className = 'pos-cell-r';
+      const sum = document.createElement('button'); sum.type='button'; sum.className='pos-sum';
+      sum.innerHTML = posSummary(player); sum.setAttribute('aria-label', 'Posities van '+(player.name||'speler')+' kiezen');
+      sum.addEventListener('click', ()=> pickPositions(player));
+      tdAlt.appendChild(sum);
       const chips = document.createElement('div'); chips.className='role-chips';
       ROLE_IDS.forEach(r=>{
         const b = document.createElement('button');
@@ -1663,19 +1701,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         b.title = ROLE_NAME[r] + (isMain ? ' — hoofdpositie (klik om te verwijderen)' : isAlt ? ' — kan ook spelen (klik om te verwijderen)' : player.main ? ' — klik: kan ook spelen' : ' — klik: hoofdpositie');
         b.setAttribute('aria-pressed', String(isMain || isAlt));
         b.className = 'role-chip' + (isMain ? ' main' : isAlt ? ' on' : '');
-        b.addEventListener('click', ()=>{
-          player.alt = player.alt||[];
-          if(player.main===r){
-            player.main = player.alt.length ? player.alt.shift() : '';
-          } else if(player.alt.includes(r)){
-            player.alt = player.alt.filter(x=>x!==r);
-          } else if(!player.main){
-            player.main = r;
-          } else {
-            player.alt.push(r);
-          }
-          save(); renderRoster();
-        });
+        b.addEventListener('click', ()=>{ togglePos(player, r); save(); renderRoster(); });
         chips.appendChild(b);
       });
       tdAlt.appendChild(chips); tr.appendChild(tdAlt);
@@ -2358,15 +2384,18 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     const v = parseInt(e.target.value,10);
     if(v>0 && v<=60){ S.quarterMinutes = v; save(); }
   });
-  $('addPlayer').addEventListener('click', ()=>{
+  const addFromField = ()=>{
+    const fld = $('newPlayerName'), name = fld.value.trim();
     const id = nextId();
     const nums = S.roster.map(p=>parseInt(p.num,10)).filter(n=>!isNaN(n));
-    S.roster.push({id, num:String(nums.length ? Math.max(...nums)+1 : 1), name:'', main:'', alt:[]});
+    S.roster.push({id, num:String(nums.length ? Math.max(...nums)+1 : 1), name, main:'', alt:[]});
     ORDER.forEach(fid=>{ S.byFormation[fid][id]=blankPlayer(); });
     save(); renderRoster();
-    const inputs = $('rosterRows').querySelectorAll('input[type=text]:not(.num-input)');
-    if(inputs.length) inputs[inputs.length-1].focus();
-  });
+    if(name){ fld.value=''; fld.focus(); }
+    else { const inputs = $('rosterRows').querySelectorAll('input.name-input'); if(inputs.length) inputs[inputs.length-1].focus(); }
+  };
+  $('addPlayer').addEventListener('click', addFromField);
+  $('newPlayerName').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addFromField(); } });
 
   /* ===================== ÉÉN BESTAND PER PLOEG ===================== */
   const fileName = () => `${teamLabel() || 'Mijn ploeg'}.opstelling`;
