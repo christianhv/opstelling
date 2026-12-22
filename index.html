@@ -407,6 +407,27 @@ tr.mrow:hover td.mdet{color:var(--ink);font-weight:700}
 #seasonTablePanel[hidden],#seasonMatchesPanel[hidden],#seasonKpis[hidden]{display:none}
 .ui-bg{z-index:120}
 .ui-dlg{max-width:460px}
+/* telefoon: veld blijft zichtbaar tijdens het kiezen; naamkolom blijft staan bij horizontaal scrollen */
+.min-table td,.min-table th{white-space:nowrap}
+.min-table th:first-child,.min-table td:first-child,
+.season-table th:nth-child(2),.season-table td:nth-child(2),
+.md-table th:nth-child(2),.md-table td:nth-child(2){position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:6px 0 6px -6px rgba(0,0,0,.22)}
+@media(max-width:760px){
+  .qframe.edit-layout>.focus-card,.qframe.edit-layout .fc-body{display:contents}
+  .qframe.edit-layout .fc-head{order:1}
+  .qframe.edit-layout .fc-pitch{order:2;position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -14px;padding:6px 14px 8px;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+  .qframe.edit-layout .fc-pitch::before{content:"Kwart " attr(data-q);display:block;font-weight:700;font-size:13px;color:var(--qc);margin-bottom:2px}
+  .qframe.edit-layout .fc-pitch .pitch{width:100%;aspect-ratio:auto;height:min(42vh,360px);margin:0}
+  .qframe.edit-layout .fc-pitch .marker{width:62px;gap:1px}
+  .qframe.edit-layout .fc-pitch .badge{padding:1px 2px 2px;border-top-width:3px;border-radius:6px}
+  .qframe.edit-layout .fc-pitch .badge .pos-label{font-size:8.5px;line-height:1.1}
+  .qframe.edit-layout .fc-pitch .badge .p-name{font-size:10.5px}
+  .qframe.edit-layout .fc-pitch .bench-chip{font-size:8.5px;padding:1px 5px}
+  .qframe.edit-layout>.pos-panel{order:3}
+  .qframe.edit-layout .fc-bench{order:4}
+  .qframe.edit-layout .fc-copy{order:5}
+}
+
 .install-box{display:flex;gap:14px;align-items:flex-start;background:var(--panel,#fff);border:2px solid #1f6b45;border-radius:14px;padding:14px 16px;margin:0 0 16px;max-width:720px}
 .install-box[hidden]{display:none}
 .start-foot{margin:22px 0 0;font-size:13px;color:var(--mut);line-height:1.6}
@@ -760,7 +781,7 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
         <div class="row sp"><h2>Speeltijd</h2><label class="opt no-print" for="includeMinutes" title="Aangevinkt: deze tabel komt mee in de PDF. Uitgevinkt: de PDF bevat enkel het overzicht en de 4 velden."><input type="checkbox" id="includeMinutes" checked> Speeltijdtabel opnemen in PDF</label></div>
         <div class="note">Elk kwart duurt <b id="qMinLabel">20</b> minuten. <details class="more"><summary>Meer uitleg</summary><div><span id="minNote8">In 8v8 mag je wisselen tijdens het kwart: een positie en zijn bank (bv. 8 en 8-bank) zijn dezelfde plek op het veld — die twee spelers delen de minuten. Twee verschillende posities in hetzelfde kwart tellen samen op.</span><span id="minNote11">In 11v11 wissel je niet tijdens het kwart: wie op het veld staat speelt het hele kwart, wie op de bank zit 0 minuten.</span></div></details></div>
         <div style="overflow-x:auto;">
-        <table class="summary">
+        <table class="summary min-table">
           <thead><tr><th>Naam</th><th>Kwart 1</th><th>Kwart 2</th><th>Kwart 3</th><th>Kwart 4</th><th>Totaal</th></tr></thead>
           <tbody id="minutesBody"></tbody>
         </table>
@@ -1986,7 +2007,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     const bench = availRoster().filter(p => !slotsOf(a,p.id,q).some(s => s!=='Afwezig' && !s.endsWith('-bank')));
     box.innerHTML = `<div class="fc-head"><h2>Kwart</h2><span class="qpill">${q}</span><span class="note" style="margin:0">${esc(S.format)} · ${esc(f.label)}</span><span class="count ${filled<f.positions.length?'bad':''}">${filled}/${f.positions.length} bezet</span></div>
       ${(()=>{ const srcs = Q.filter(x=> x!==q && f.positions.some(c=> findBySlot(a,x,c).length)); return srcs.length ? `<div class="fc-copy"><span>Kopieer opstelling van</span>${srcs.map(x=>`<button type="button" class="cpq" data-src="${x}" style="--tc:${QCOL[x]}" title="Zet de opstelling van kwart ${x} ook in kwart ${q}">Kwart ${x}</button>`).join('')}</div>` : ''; })()}
-      <div class="fc-body"><div class="fc-pitch"></div><div class="fc-bench">
+      <div class="fc-body"><div class="fc-pitch" data-q="${q}"></div><div class="fc-bench">
         ${subsAllowed(f) ? `<h3>Wissels in kwart ${q} <span class="note" style="font-weight:500">(${bench.length})</span></h3>
         ${bench.length ? bench.map(p=>{ const w = slotsOf(a,p.id,q).filter(s=>s.endsWith('-bank')).map(positionFamily);
           const info = w.length ? w.map(c=>{ const st = findBySlot(a,q,c).filter(x=>x.id!==p.id); return `⇄ komt in als ${esc(f.full[c])}${st.length ? ' · voor '+esc(st.map(pname).join(', ')) : ''}`; }).join('<br>')
