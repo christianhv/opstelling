@@ -339,6 +339,12 @@ td.name-cell.conflict{color:var(--red);font-weight:700}
 .pop .row{margin-top:10px;justify-content:space-between}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
 .modal-bg[hidden]{display:none}
+.doc-viewer{position:fixed;inset:0;z-index:80;background:var(--bg,#F7F8F4);display:flex;flex-direction:column}
+.doc-viewer[hidden]{display:none}
+.doc-viewer .dv-bar{background:var(--brand);padding:8px 12px;display:flex;align-items:center;gap:12px}
+.doc-viewer .dv-back{background:#fff;color:var(--ink,#14201A);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.doc-viewer .dv-title{color:#fff;font-weight:700}
+.doc-viewer iframe{flex:1;width:100%;border:0;background:#fff}
 tr.mrow{cursor:pointer}
 tr.mrow:hover td{background:var(--soft)}
 td.mdet{color:var(--mut);font-size:13px;white-space:nowrap}
@@ -657,7 +663,7 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
         <button type="button" class="dp" id="demo11"><b>11 v 11</b><small>U14 · 20 spelers · 8 wedstrijden</small></button>
       </div>
     </div>
-    <p class="start-foot">Je gegevens blijven op dit toestel. Er wordt niets naar internet verstuurd. · <a href="handleiding.pdf" target="_blank" rel="noopener">Handleiding (PDF)</a> · <a href="Opstelling-lokaal.zip" download>Lokale versie (zip)</a></p>
+    <p class="start-foot">Je gegevens blijven op dit toestel. Er wordt niets naar internet verstuurd. · <a href="handleiding.pdf" target="_blank" rel="noopener" id="handleidingLink">Handleiding (PDF)</a> · <a href="Opstelling-lokaal.zip" download>Lokale versie (zip)</a></p>
   </section>
   <!-- ===================== PLOEG ===================== -->
   <section class="view" id="view-nieuw">
@@ -916,6 +922,10 @@ small.opt{font-weight:400;color:var(--mut);font-size:12px}
     <input type="text" id="uiIn" class="ui-in" hidden>
     <div class="ui-actions"><button type="button" id="uiCancel"></button><button type="button" id="uiOk" class="pri"></button></div>
   </div>
+</div>
+<div class="doc-viewer" id="docViewer" hidden role="dialog" aria-label="Handleiding">
+  <div class="dv-bar"><button type="button" class="dv-back" id="dvBack">&larr; Terug naar start</button><span class="dv-title">Handleiding</span></div>
+  <iframe id="dvFrame" title="Handleiding"></iframe>
 </div>
 <div class="modal-bg" id="closeModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
@@ -2545,6 +2555,19 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
   $('importRosterBtn').addEventListener('click', openTeam);
   /* telefoons/tablets kennen de extensie .opstelling niet: daar geen filter, anders is het bestand niet te kiezen */
   if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) $('importRosterFile').removeAttribute('accept');
+
+  /* ===================== HANDLEIDING IN DE APP (geïnstalleerd op de computer) ===================== */
+  (function(){
+    const link = $('handleidingLink'); if(!link) return;
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const touch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    if(!standalone || touch) return;   // in de browser en op telefoon/tablet: gewone link
+    const v = $('docViewer'), fr = $('dvFrame');
+    const close = ()=>{ v.hidden = true; fr.removeAttribute('src'); link.focus(); };
+    link.addEventListener('click', e=>{ e.preventDefault(); fr.src = link.getAttribute('href'); v.hidden = false; $('dvBack').focus(); });
+    $('dvBack').addEventListener('click', close);
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !v.hidden) close(); });
+  })();
 
   /* ===================== INSTALLEREN (webversie) ===================== */
   (function(){
