@@ -3058,7 +3058,13 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
   (function(){
     if(!('IntersectionObserver' in window)) return;
     if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const els = [...document.querySelectorAll('#view-start .start-card, #seasonKpis, #leastPanel, #seasonTablePanel, #seasonMatchesPanel, #view-seizoen .panel.privacy')];
+    /* elke sectie, in elke weergave, één keer bij de eerste keer in beeld */
+    const els = [...document.querySelectorAll([
+      '#view-start .start-card',
+      '#view-ploeg .panel',
+      '#view-opstelling .panel.step', '#view-opstelling h2.step-h', '#view-opstelling .sg-bar', '#qFolder', '#overviewFold',
+      '#seasonKpis', '#leastPanel', '#seasonTablePanel', '#seasonMatchesPanel', '#view-seizoen .panel.privacy'
+    ].join(','))];
     const io = new IntersectionObserver(entries=>{
       entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
     }, {threshold: 0.08});
