@@ -1049,6 +1049,11 @@ table.roster .num-input{text-shadow:none;padding-top:7px;box-shadow:inset 0 0 0 
 .dorsal,.avail-chip .n,table.edit-table td.pl .n,table.roster .num-input{background:linear-gradient(90deg,var(--shirt) 0 18%,var(--kit) 18% 82%,var(--shirt) 82% 100%)}
 .avail-chip.off .n{background:linear-gradient(90deg,var(--shirt) 0 18%,var(--line) 18% 82%,var(--shirt) 82% 100%)}
 .avail-chip .n{color:#fff}
+
+/* fundido bij scrollen: eigen overgang behouden naast hover-overgangen */
+.fx.fx{opacity:0;transform:translateY(20px);transition:opacity .7s var(--ease),transform .7s var(--ease),background-color .25s,padding .25s,border-color .2s}
+.fx.fx.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fx.fx{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -3057,7 +3062,10 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     const io = new IntersectionObserver(entries=>{
       entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
     }, {threshold: 0.08});
-    els.forEach((el,i)=>{ el.classList.add('fx'); if(el.classList.contains('start-card')) el.style.transitionDelay = (i*120)+'ms'; io.observe(el); });
+    els.forEach((el,i)=>{ el.classList.add('fx'); if(el.classList.contains('start-card')) el.style.transitionDelay = (i*120)+'ms'; });
+    /* eerst de begintoestand laten tekenen, dan pas waarnemen: anders is er geen overgang te zien */
+    els.forEach(el=>getComputedStyle(el).opacity);
+    requestAnimationFrame(()=>requestAnimationFrame(()=> els.forEach(el=>io.observe(el))));
   })();
 
   $('sugSel').addEventListener('click', suggestSelection);
